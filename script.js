@@ -535,10 +535,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Cloud Database URL for Global Cross-Device Sync
-  const CLOUD_DB_URL = 'https://padmapuram-village-portal-default-rtdb.firebaseio.com/gallery.json';
+  // Base64 URL-Safe helper functions for global cloud DB synchronization
+  function base64UrlEncode(str) {
+    const base64 = btoa(unescape(encodeURIComponent(str)));
+    return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
 
-  // Function to load community photos from Cloud & LocalStorage
+  function base64UrlDecode(str) {
+    let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) {
+      base64 += '=';
+    }
+    return decodeURIComponent(escape(atob(base64)));
+  }
+
+  const CLOUD_APP_KEY = 'padmapuram2026';
+  const CLOUD_KEY = 'photos';
+  const CLOUD_GET_URL = `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${CLOUD_APP_KEY}/${CLOUD_KEY}`;
+
+  // Function to load community photos from Global Cloud Storage & LocalStorage
   async function loadCommunityPhotos() {
     let localPhotos = [];
     try {
@@ -555,38 +570,37 @@ document.addEventListener('DOMContentLoaded', () => {
       renderCommunityPhotos(localPhotos);
     }
 
-    // 2. Fetch shared photos from Cloud Database to get photos from ALL visitors globally
+    // 2. Fetch shared photos from Global Cloud Storage for ALL visitors across all devices
     try {
-      const response = await fetch(CLOUD_DB_URL);
+      const response = await fetch(CLOUD_GET_URL);
       if (response.ok) {
-        const data = await response.json();
-        if (data) {
-          const cloudPhotos = [];
-          Object.keys(data).forEach(key => {
-            if (data[key] && data[key].imgSrc) {
-              cloudPhotos.push({
-                cloudKey: key,
-                id: data[key].id || key,
-                title: data[key].title || 'Padmapuram Village Photo',
-                category: data[key].category || 'landscape',
-                imgSrc: data[key].imgSrc,
-                timestamp: data[key].timestamp || 0
-              });
+        const rawText = await response.text();
+        if (rawText && rawText.trim() !== '""' && rawText.trim() !== 'null') {
+          const cleanText = rawText.replace(/^"|"$/g, '').trim();
+          if (cleanText) {
+            const decodedJson = base64UrlDecode(cleanText);
+            const cloudPhotos = JSON.parse(decodedJson);
+
+            if (Array.isArray(cloudPhotos) && cloudPhotos.length > 0) {
+              // Merge local and cloud photos (unique by ID)
+              const mergedMap = new Map();
+              localPhotos.forEach(p => { if (p && p.id) mergedMap.set(p.id, p); });
+              cloudPhotos.forEach(p => { if (p && p.id) mergedMap.set(p.id, p); });
+
+              const mergedList = Array.from(mergedMap.values());
+              mergedList.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+              // Update local cache
+              localStorage.setItem('padmapuram_community_photos', JSON.stringify(mergedList));
+
+              // Re-render gallery grid with full merged global set from cloud
+              renderCommunityPhotos(mergedList);
             }
-          });
-
-          // Sort newest first
-          cloudPhotos.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-          // Save to local storage for offline caching
-          localStorage.setItem('padmapuram_community_photos', JSON.stringify(cloudPhotos));
-
-          // Re-render gallery grid with full global set from cloud
-          renderCommunityPhotos(cloudPhotos);
+          }
         }
       }
     } catch (err) {
-      console.warn('Could not fetch cloud photos (using local cache if available):', err);
+      console.warn('Could not fetch cloud photos (offline or network error):', err);
     }
   }
 
@@ -616,9 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Save new photo to LocalStorage & Cloud DB
+  // Save new photo to LocalStorage & Global Cloud DB
   async function savePhotoToCloud(photoData) {
-    // Save to local storage cache immediately
+    // 1. Save to local storage cache immediately
     let localPhotos = [];
     try {
       const stored = localStorage.getItem('padmapuram_community_photos');
@@ -630,19 +644,17 @@ document.addEventListener('DOMContentLoaded', () => {
     localPhotos.unshift(photoData);
     localStorage.setItem('padmapuram_community_photos', JSON.stringify(localPhotos));
 
-    // Upload to Cloud Database globally for all devices/visitors
+    // 2. Upload to Global Cloud Storage API so ALL site visitors see it instantly!
     try {
-      const response = await fetch(CLOUD_DB_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(photoData)
-      });
+      const encodedPayload = base64UrlEncode(JSON.stringify(localPhotos));
+      const updateUrl = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${CLOUD_APP_KEY}/${CLOUD_KEY}/${encodedPayload}`;
+
+      const response = await fetch(updateUrl, { method: 'POST' });
       if (response.ok) {
-        const result = await response.json();
-        console.log('Successfully synced photo to global community cloud database:', result);
+        console.log('Successfully synced community photo to global cloud storage for all site visitors!');
       }
     } catch (err) {
-      console.warn('Could not sync to cloud immediately, saved to local cache:', err);
+      console.warn('Could not sync to cloud immediately (saved locally):', err);
     }
   }
 
@@ -1192,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.deleteAdminPhoto = function(id, encodedSrc, isStatic) {
+  window.deleteAdminPhoto = async function(id, encodedSrc, isStatic) {
     const src = decodeURIComponent(encodedSrc);
     if (!confirm("Are you sure you want to delete this photo from the Padmapuram gallery?")) return;
 
@@ -1213,6 +1225,16 @@ document.addEventListener('DOMContentLoaded', () => {
       // Re-render community photos in gallery
       renderCommunityPhotos(localPhotos);
       renderAdminPhotoTable();
+
+      // Sync deletion to global cloud storage for all visitors
+      try {
+        const encodedPayload = base64UrlEncode(JSON.stringify(localPhotos));
+        const updateUrl = `https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${CLOUD_APP_KEY}/${CLOUD_KEY}/${encodedPayload}`;
+        await fetch(updateUrl, { method: 'POST' });
+      } catch (err) {
+        console.warn('Could not sync deletion to cloud immediately:', err);
+      }
+
       showToast("Photo deleted from community gallery!");
     }
   };
