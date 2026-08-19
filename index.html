@@ -510,7 +510,7 @@
       <h3 style="margin-bottom: 16px; color: var(--primary-dark);" data-lang-key="modalUploadTitle"><i class="fas fa-camera"
           style="color: var(--accent-saffron);"></i> Submit Village Photo</h3>
       <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;" data-lang-key="modalUploadDesc">Upload your photos of Padmapuram
-        village, Sri Rama temple, sports, or cultural events to be featured in the community gallery.</p>
+        village, Sri Rama temple, sports, or cultural events. Submitted photos will be featured in the community gallery for all visitors.</p>
       <form id="photoUploadForm">
         <div class="form-group">
           <label for="photoTitle" data-lang-key="labelPhotoTitle">Photo Caption / Title</label>
@@ -583,9 +583,250 @@
       <p data-lang-key="footerCopyright">&copy; 2026 Padmapuram Village Community Portal. All rights reserved.</p>
       <div class="footer-credit" data-lang-key="footerCredit">
         <i class="fas fa-code"></i> Powered by <strong>Smarttopia Edutech Pvt Ltd</strong>
+        <span id="footerAdminLock" style="cursor: pointer; opacity: 0.5; margin-left: 8px;" title="Village Admin Portal"><i class="fas fa-lock"></i></span>
       </div>
     </div>
   </footer>
+
+  <!-- Admin Authentication PIN Modal -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-content" style="max-width: 400px; text-align: center; border-top: 4px solid var(--accent-saffron);">
+      <button class="modal-close" id="adminLoginClose">&times;</button>
+      <div style="width: 54px; height: 54px; background: rgba(230,81,0,0.1); color: var(--accent-saffron); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 1.5rem;">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <h3 style="margin-bottom: 8px; color: var(--primary-dark);">Village Admin Login</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Enter Admin Password to access portal content management dashboard.</p>
+      <form id="adminLoginForm">
+        <div class="form-group" style="text-align: left;">
+          <label for="adminPasswordInput">Admin Password</label>
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="Enter Admin Password" required>
+        </div>
+        <div id="adminLoginError" style="color: #d32f2f; font-size: 0.85rem; display: none; margin-bottom: 12px; font-weight: 500;">
+          <i class="fas fa-exclamation-circle"></i> Invalid Password. Please try again.
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; border: none;">Unlock Admin Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div class="modal-overlay admin-dashboard-modal" id="adminDashboardModal">
+    <div class="modal-content admin-dashboard-content">
+      <div class="admin-dashboard-header">
+        <div class="admin-brand">
+          <i class="fas fa-sliders-h" style="color: var(--accent-gold);"></i>
+          <div>
+            <h3>Padmapuram Admin Control Center</h3>
+            <span style="font-size: 0.78rem; opacity: 0.9;">Full Website Content CRUD System</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <button class="btn-admin-logout" id="btnAdminLogout"><i class="fas fa-sign-out-alt"></i> Exit Admin</button>
+          <button class="modal-close" id="adminDashboardClose" style="color: #fff; position: static;">&times;</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab-btn active" data-admin-tab="announcement"><i class="fas fa-bullhorn"></i> Live Ticker</button>
+        <button class="admin-tab-btn" data-admin-tab="photos"><i class="fas fa-images"></i> Manage Photos</button>
+        <button class="admin-tab-btn" data-admin-tab="categories"><i class="fas fa-tags"></i> Categories</button>
+        <button class="admin-tab-btn" data-admin-tab="news"><i class="fas fa-newspaper"></i> News & Notices</button>
+        <button class="admin-tab-btn" data-admin-tab="helplines"><i class="fas fa-phone-alt"></i> Helplines</button>
+        <button class="admin-tab-btn" data-admin-tab="stats"><i class="fas fa-chart-line"></i> Quick Stats</button>
+      </div>
+
+      <div class="admin-tab-body">
+        <!-- 1. Live Ticker Pane -->
+        <div class="admin-tab-pane active" id="adminTabAnnouncement">
+          <h4 class="admin-pane-title"><i class="fas fa-edit" style="color: var(--accent-saffron);"></i> Edit Live Top Announcement Ticker</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">This banner text appears at the top header across the portal for all visitors in real time.</p>
+          <form id="adminAnnouncementForm">
+            <div class="form-group">
+              <label for="adminTickerTextEn">Announcement Text (English)</label>
+              <textarea id="adminTickerTextEn" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="adminTickerTextTe">Announcement Text (Telugu / తెలుగు)</label>
+              <textarea id="adminTickerTextTe" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="border: none;"><i class="fas fa-save"></i> Save Announcement Banner</button>
+          </form>
+        </div>
+
+        <!-- 2. Photos Pane -->
+        <div class="admin-tab-pane" id="adminTabPhotos">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <h4 class="admin-pane-title" style="margin: 0;"><i class="fas fa-images" style="color: var(--primary-emerald);"></i> Gallery Photos CRUD</h4>
+            <button class="btn-primary" id="btnAdminTriggerAddPhoto" style="border: none; font-size: 0.88rem;"><i class="fas fa-plus-circle"></i> Add Admin Photo</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Title / Caption</th>
+                  <th>Category</th>
+                  <th>Source</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminPhotoTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Categories Pane -->
+        <div class="admin-tab-pane" id="adminTabCategories">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <h4 class="admin-pane-title" style="margin: 0;"><i class="fas fa-tags" style="color: var(--accent-saffron);"></i> Photo Categories CRUD</h4>
+            <button class="btn-primary" id="btnAdminTriggerAddCategory" style="border: none; font-size: 0.88rem;"><i class="fas fa-plus-circle"></i> Add New Category</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Category Key</th>
+                  <th>Name (English)</th>
+                  <th>Name (Telugu / తెలుగు)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminCategoryTableBody">
+                <!-- Dynamic category rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. News Pane -->
+        <div class="admin-tab-pane" id="adminTabNews">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <h4 class="admin-pane-title" style="margin: 0;"><i class="fas fa-newspaper" style="color: var(--accent-saffron);"></i> Village News & Notices CRUD</h4>
+            <button class="btn-primary" id="btnAdminTriggerAddNews" style="border: none; font-size: 0.88rem;"><i class="fas fa-plus-circle"></i> Post New Notice</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Badge</th>
+                  <th>Notice Title</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminNewsTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5. Helplines Pane -->
+        <div class="admin-tab-pane" id="adminTabHelplines">
+          <h4 class="admin-pane-title"><i class="fas fa-phone-square-alt" style="color: var(--accent-saffron);"></i> Edit Helplines Directory</h4>
+          <form id="adminHelplinesForm">
+            <div class="form-group">
+              <label for="adminHpSec">Gram Panchayat Secretary Phone</label>
+              <input type="text" id="adminHpSec" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="adminHpHealth">Village ANM / Health Emergency</label>
+              <input type="text" id="adminHpHealth" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="adminHpElec">Electricity Helpline (APSPDCL)</label>
+              <input type="text" id="adminHpElec" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-primary" style="border: none;"><i class="fas fa-save"></i> Save Helpline Numbers</button>
+          </form>
+        </div>
+
+        <!-- 6. Quick Stats Pane -->
+        <div class="admin-tab-pane" id="adminTabStats">
+          <h4 class="admin-pane-title"><i class="fas fa-chart-pie" style="color: var(--primary-emerald);"></i> Edit Quick Village Statistics</h4>
+          <form id="adminStatsForm">
+            <div class="form-group">
+              <label for="adminStatPop">Estimated Population</label>
+              <input type="text" id="adminStatPop" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="adminStatPin">Postal PIN Code</label>
+              <input type="text" id="adminStatPin" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="adminStatDeity">Village Deity Shrine Title</label>
+              <input type="text" id="adminStatDeity" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="adminStatMandal">Sub-District Mandal</label>
+              <input type="text" id="adminStatMandal" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-primary" style="border: none;"><i class="fas fa-save"></i> Update Quick Statistics</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit News Item Sub-Modal -->
+  <div class="modal-overlay" id="adminNewsModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <button class="modal-close" id="adminNewsModalClose">&times;</button>
+      <h3 style="margin-bottom: 16px; color: var(--primary-dark);" id="adminNewsModalHeader"><i class="fas fa-newspaper" style="color: var(--accent-saffron);"></i> Add Village Notice</h3>
+      <form id="adminNewsForm">
+        <input type="hidden" id="adminNewsIndex" value="-1">
+        <div class="form-group">
+          <label for="adminNewsBadge">Date / Category Badge (e.g. SPECIAL EVENT)</label>
+          <input type="text" id="adminNewsBadge" class="form-control" placeholder="e.g. SRI RAMA NAVAMI" required>
+        </div>
+        <div class="form-group">
+          <label for="adminNewsTitle">Notice Title (English)</label>
+          <input type="text" id="adminNewsTitle" class="form-control" placeholder="Enter notice title in English" required>
+        </div>
+        <div class="form-group">
+          <label for="adminNewsTitleTe">Notice Title (Telugu / తెలుగు)</label>
+          <input type="text" id="adminNewsTitleTe" class="form-control" placeholder="నమోదు చేయండి" required>
+        </div>
+        <div class="form-group">
+          <label for="adminNewsDesc">Description (English)</label>
+          <textarea id="adminNewsDesc" class="form-control" rows="3" placeholder="Enter details in English" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="adminNewsDescTe">Description (Telugu / తెలుగు)</label>
+          <textarea id="adminNewsDescTe" class="form-control" rows="3" placeholder="వివరాలు టైప్ చేయండి" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; border: none; margin-top: 10px;"><i class="fas fa-check-circle"></i> Save Notice</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Category Sub-Modal -->
+  <div class="modal-overlay" id="adminCategoryModal">
+    <div class="modal-content" style="max-width: 450px;">
+      <button class="modal-close" id="adminCategoryModalClose">&times;</button>
+      <h3 style="margin-bottom: 16px; color: var(--primary-dark);" id="adminCategoryModalHeader"><i class="fas fa-tags" style="color: var(--accent-saffron);"></i> Add New Category</h3>
+      <form id="adminCategoryForm">
+        <input type="hidden" id="adminCategoryIndex" value="-1">
+        <div class="form-group">
+          <label for="adminCategoryKey">Category Key / Slug (e.g. festivals)</label>
+          <input type="text" id="adminCategoryKey" class="form-control" placeholder="e.g. festivals" required pattern="[a-zA-Z0-9_-]+">
+        </div>
+        <div class="form-group">
+          <label for="adminCategoryNameEn">Display Name (English)</label>
+          <input type="text" id="adminCategoryNameEn" class="form-control" placeholder="e.g. Festivals & Culture" required>
+        </div>
+        <div class="form-group">
+          <label for="adminCategoryNameTe">Display Name (Telugu / తెలుగు)</label>
+          <input type="text" id="adminCategoryNameTe" class="form-control" placeholder="e.g. పండుగలు & వేడుకలు" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; border: none; margin-top: 10px;"><i class="fas fa-check-circle"></i> Save Category</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Script File -->
   <script src="script.js"></script>

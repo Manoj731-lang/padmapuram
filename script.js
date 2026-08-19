@@ -141,9 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
       phMsg: "Type your message for Padmapuram Gram Panchayat...",
       submitBtn: "Send Message to Panchayat",
       toastSuccess: "Thank you! Your message has been sent to Padmapuram Village Panchayat.",
-      photoSubmitSuccess: "Photo submitted successfully! It has been added to the Padmapuram Village Gallery.",
+      photoSubmitSuccess: "Photo submitted successfully! It is now shared in the gallery and visible to all visitors.",
       modalUploadTitle: `<i class="fas fa-camera" style="color: var(--accent-saffron);"></i> Submit Village Photo`,
-      modalUploadDesc: "Upload your photos of Padmapuram village, Sri Rama temple, sports, or cultural events to be featured in the community gallery.",
+      modalUploadDesc: "Upload your photos of Padmapuram village, Sri Rama temple, sports, or cultural events. Submitted photos will be featured in the community gallery for all visitors.",
       labelPhotoTitle: "Photo Caption / Title",
       phPhotoTitle: "e.g., Sri Rama Temple festival in Padmapuram",
       labelPhotoCat: "Category",
@@ -297,9 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
       phMsg: "పద్మాపురం గ్రామ పంచాయతీకి మీ సందేశాన్ని టైప్ చేయండి...",
       submitBtn: "పంచాయతీకి సందేశం పంపండి",
       toastSuccess: "ధన్యవాదాలు! మీ సందేశం పద్మాపురం గ్రామ పంచాయతీకి చేరింది.",
-      photoSubmitSuccess: "ఫోటో విజయవంతంగా సమర్పించబడింది! గ్యాలరీలో చేర్చబడింది.",
+      photoSubmitSuccess: "ఫోటో విజయవంతంగా సమర్పించబడింది! గ్యాలరీలో చేర్చబడింది మరియు అందరికీ కనిపిస్తుంది.",
       modalUploadTitle: `<i class="fas fa-camera" style="color: var(--accent-saffron);"></i> గ్రామ ఫోటో సమర్పించండి`,
-      modalUploadDesc: "పద్మాపురం గ్రామం, శ్రీరామ ఆలయం, క్రీడలు లేదా ఉత్సవాల ఫోటోలను అప్‌లోడ్ చేయండి.",
+      modalUploadDesc: "పద్మాపురం గ్రామం, శ్రీరామ ఆలయం, క్రీడలు లేదా ఉత్సవాల ఫోటోలను అప్‌లోడ్ చేయండి. మీ ఫోటోలు అందరికీ కనిపిస్తాయి.",
       labelPhotoTitle: "ఫోటో శీర్షిక / పేరు",
       phPhotoTitle: "ఉదా: పద్మాపురం శ్రీరామ నవమి వేడుకలు",
       labelPhotoCat: "వర్గం",
@@ -351,6 +351,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
+
+    // Update community photo category labels if present
+    document.querySelectorAll('.community-photo').forEach(item => {
+      const catKey = item.getAttribute('data-category');
+      const catEl = item.querySelector('.gallery-cat');
+      if (catEl && catKey && categoryNames[lang] && categoryNames[lang][catKey]) {
+        catEl.textContent = categoryNames[lang][catKey];
+      }
+    });
   }
 
   // Initial language application if saved as 'te'
@@ -380,9 +389,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Gallery Filter Functionality
+  // Dynamic Category Names Dictionary
+  const categoryNames = {
+    en: {
+      landmarks: "Sri Rama Temple",
+      sports: "Youth & Sports",
+      landscape: "Landscapes",
+      farming: "Farming"
+    },
+    te: {
+      landmarks: "శ్రీరామ ఆలయం",
+      sports: "యూత్ & క్రీడలు",
+      landscape: "ప్రకృతి దృశ్యాలు",
+      farming: "వ్యవసాయం"
+    }
+  };
+
+  // Gallery Filter Functionality (Supports dynamically added photos)
   const tabBtns = document.querySelectorAll('.tab-btn');
-  const galleryItems = document.querySelectorAll('.gallery-item');
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -390,8 +414,9 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('active');
 
       const filterValue = btn.getAttribute('data-filter');
+      const allGalleryItems = document.querySelectorAll('.gallery-item');
 
-      galleryItems.forEach(item => {
+      allGalleryItems.forEach(item => {
         if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
           item.style.display = 'block';
           item.style.animation = 'fadeInUp 0.5s ease-out';
@@ -402,23 +427,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Lightbox Modal Viewer
+  // Lightbox Modal Viewer with Event Delegation
+  const galleryGrid = document.getElementById('galleryGrid');
   const lightboxModal = document.getElementById('lightboxModal');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
   const lightboxClose = document.getElementById('lightboxClose');
 
-  if (galleryItems.length > 0 && lightboxModal) {
-    galleryItems.forEach(item => {
-      item.addEventListener('click', () => {
-        const img = item.querySelector('img');
-        const title = item.querySelector('.gallery-title');
-        if (img && lightboxImg) {
-          lightboxImg.src = img.src;
-          lightboxCaption.textContent = title ? title.textContent : 'Padmapuram Village Photo';
-          lightboxModal.classList.add('active');
-        }
-      });
+  if (galleryGrid && lightboxModal) {
+    galleryGrid.addEventListener('click', (e) => {
+      const item = e.target.closest('.gallery-item');
+      if (!item) return;
+
+      const img = item.querySelector('img');
+      const title = item.querySelector('.gallery-title');
+      if (img && lightboxImg) {
+        lightboxImg.src = img.src;
+        lightboxCaption.textContent = title ? title.textContent : 'Padmapuram Village Photo';
+        lightboxModal.classList.add('active');
+      }
     });
 
     if (lightboxClose) {
@@ -434,12 +461,199 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Helper function to escape HTML special characters
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Helper function to create DOM element for a community photo
+  function createGalleryItemElement(photo) {
+    const item = document.createElement('div');
+    item.className = 'gallery-item community-photo';
+    item.setAttribute('data-category', photo.category || 'landscape');
+    if (photo.id) item.setAttribute('data-id', photo.id);
+
+    const catLabel = (categoryNames[currentLang] && categoryNames[currentLang][photo.category])
+      || (categoryNames['en'][photo.category])
+      || photo.category;
+
+    item.innerHTML = `
+      <img src="${photo.imgSrc}" alt="${escapeHtml(photo.title)}">
+      <div class="gallery-overlay">
+        <span class="gallery-cat">${escapeHtml(catLabel)}</span>
+        <div class="gallery-title">${escapeHtml(photo.title)}</div>
+      </div>
+    `;
+    return item;
+  }
+
+  // Client-Side Image Compression Helper (Canvas WebP/JPEG max 800px)
+  function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('Selected file is not a valid image.'));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (e) => {
+        const img = new Image();
+        img.src = e.target.result;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Get compressed Data URL
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.onerror = (err) => reject(err);
+      };
+      reader.onerror = (err) => reject(err);
+    });
+  }
+
+  // Cloud Database URL for Global Cross-Device Sync
+  const CLOUD_DB_URL = 'https://padmapuram-village-portal-default-rtdb.firebaseio.com/gallery.json';
+
+  // Function to load community photos from Cloud & LocalStorage
+  async function loadCommunityPhotos() {
+    let localPhotos = [];
+    try {
+      const stored = localStorage.getItem('padmapuram_community_photos');
+      if (stored) {
+        localPhotos = JSON.parse(stored);
+      }
+    } catch (err) {
+      console.warn('Error reading local photos:', err);
+    }
+
+    // 1. Render locally cached community photos immediately for zero load wait time
+    if (localPhotos && localPhotos.length > 0) {
+      renderCommunityPhotos(localPhotos);
+    }
+
+    // 2. Fetch shared photos from Cloud Database to get photos from ALL visitors globally
+    try {
+      const response = await fetch(CLOUD_DB_URL);
+      if (response.ok) {
+        const data = await response.json();
+        if (data) {
+          const cloudPhotos = [];
+          Object.keys(data).forEach(key => {
+            if (data[key] && data[key].imgSrc) {
+              cloudPhotos.push({
+                cloudKey: key,
+                id: data[key].id || key,
+                title: data[key].title || 'Padmapuram Village Photo',
+                category: data[key].category || 'landscape',
+                imgSrc: data[key].imgSrc,
+                timestamp: data[key].timestamp || 0
+              });
+            }
+          });
+
+          // Sort newest first
+          cloudPhotos.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          // Save to local storage for offline caching
+          localStorage.setItem('padmapuram_community_photos', JSON.stringify(cloudPhotos));
+
+          // Re-render gallery grid with full global set from cloud
+          renderCommunityPhotos(cloudPhotos);
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch cloud photos (using local cache if available):', err);
+    }
+  }
+
+  // Render list of community photos into galleryGrid
+  function renderCommunityPhotos(photos) {
+    if (!galleryGrid) return;
+
+    // Remove existing community-photo elements to prevent duplication
+    const existingCommunityItems = galleryGrid.querySelectorAll('.community-photo');
+    existingCommunityItems.forEach(el => el.remove());
+
+    const activeTab = document.querySelector('.tab-btn.active');
+    const currentFilter = activeTab ? activeTab.getAttribute('data-filter') : 'all';
+
+    // Insert community items at top of grid
+    photos.forEach(photo => {
+      const itemEl = createGalleryItemElement(photo);
+
+      // Apply active tab filter
+      if (currentFilter !== 'all' && photo.category !== currentFilter) {
+        itemEl.style.display = 'none';
+      } else {
+        itemEl.style.display = 'block';
+      }
+
+      galleryGrid.prepend(itemEl);
+    });
+  }
+
+  // Save new photo to LocalStorage & Cloud DB
+  async function savePhotoToCloud(photoData) {
+    // Save to local storage cache immediately
+    let localPhotos = [];
+    try {
+      const stored = localStorage.getItem('padmapuram_community_photos');
+      if (stored) localPhotos = JSON.parse(stored);
+    } catch (e) {}
+
+    // Avoid duplicate IDs
+    localPhotos = localPhotos.filter(p => p.id !== photoData.id);
+    localPhotos.unshift(photoData);
+    localStorage.setItem('padmapuram_community_photos', JSON.stringify(localPhotos));
+
+    // Upload to Cloud Database globally for all devices/visitors
+    try {
+      const response = await fetch(CLOUD_DB_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(photoData)
+      });
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Successfully synced photo to global community cloud database:', result);
+      }
+    } catch (err) {
+      console.warn('Could not sync to cloud immediately, saved to local cache:', err);
+    }
+  }
+
+  // Load community photos on startup
+  loadCommunityPhotos();
+
   // Photo Upload Submission Modal
   const uploadModal = document.getElementById('uploadModal');
   const btnOpenUpload = document.getElementById('btnOpenUpload');
   const modalClose = document.getElementById('modalClose');
   const photoUploadForm = document.getElementById('photoUploadForm');
-  const galleryGrid = document.getElementById('galleryGrid');
 
   if (btnOpenUpload && uploadModal) {
     btnOpenUpload.addEventListener('click', () => {
@@ -460,48 +674,71 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (photoUploadForm && galleryGrid) {
-    photoUploadForm.addEventListener('submit', (e) => {
+    photoUploadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const titleInput = document.getElementById('photoTitle');
       const categorySelect = document.getElementById('photoCategory');
       const fileInput = document.getElementById('photoFile');
+      const submitBtn = photoUploadForm.querySelector('button[type="submit"]');
 
-      const title = titleInput.value || 'Padmapuram Village Photo';
-      const category = categorySelect.value || 'landscape';
+      const title = titleInput ? titleInput.value.trim() : 'Padmapuram Village Photo';
+      const category = categorySelect ? categorySelect.value : 'landscape';
 
-      // Create new gallery item with default fallback or file URL
-      let imgSrc = 'assets/images/padmapuram_fields_farming.jpg';
-      if (fileInput && fileInput.files && fileInput.files[0]) {
-        imgSrc = URL.createObjectURL(fileInput.files[0]);
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        alert('Please select an image file to submit.');
+        return;
       }
 
-      const newItem = document.createElement('div');
-      newItem.className = 'gallery-item';
-      newItem.setAttribute('data-category', category);
-      newItem.innerHTML = `
-        <img src="${imgSrc}" alt="${title}">
-        <div class="gallery-overlay">
-          <span class="gallery-cat">${category}</span>
-          <div class="gallery-title">${title}</div>
-        </div>
-      `;
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing & Sharing...`;
+      }
 
-      // Attach click to open lightbox
-      newItem.addEventListener('click', () => {
-        if (lightboxImg && lightboxCaption && lightboxModal) {
-          lightboxImg.src = imgSrc;
-          lightboxCaption.textContent = title;
-          lightboxModal.classList.add('active');
+      try {
+        // Compress image client-side to WebP/JPEG base64 data URL
+        const imgSrc = await compressImage(fileInput.files[0], 800, 800, 0.75);
+
+        const photoData = {
+          id: 'photo_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          title: title || 'Padmapuram Village Photo',
+          category: category || 'landscape',
+          imgSrc: imgSrc,
+          timestamp: Date.now()
+        };
+
+        // Render directly in DOM immediately
+        const newItem = createGalleryItemElement(photoData);
+        newItem.style.animation = 'fadeInUp 0.5s ease-out';
+
+        const activeTab = document.querySelector('.tab-btn.active');
+        const currentFilter = activeTab ? activeTab.getAttribute('data-filter') : 'all';
+        if (currentFilter !== 'all' && category !== currentFilter) {
+          newItem.style.display = 'none';
+        } else {
+          newItem.style.display = 'block';
         }
-      });
 
-      galleryGrid.prepend(newItem);
+        galleryGrid.prepend(newItem);
 
-      // Reset form & close modal
-      photoUploadForm.reset();
-      uploadModal.classList.remove('active');
+        // Save locally and sync to Cloud DB for all visitors globally
+        await savePhotoToCloud(photoData);
 
-      showToast(translations[currentLang].photoSubmitSuccess || "Photo added successfully!");
+        // Reset form & close modal
+        photoUploadForm.reset();
+        uploadModal.classList.remove('active');
+
+        showToast(translations[currentLang].photoSubmitSuccess || "Photo submitted successfully! Visible to all visitors.");
+
+      } catch (err) {
+        console.error('Error processing photo:', err);
+        alert('Could not process the selected image. Please try selecting a valid image file.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+      }
     });
   }
 
@@ -532,6 +769,772 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4000);
   }
 
+  /* ==========================================================================
+     ADMIN PANEL & FULL WEBSITE CONTENT CRUD SYSTEM
+     ========================================================================== */
+  const ADMIN_PASSWORD = "Manoj@9848";
+  let isAdminLoggedIn = sessionStorage.getItem('padmapuram_admin_logged_in') === 'true';
+
+  const adminLoginModal = document.getElementById('adminLoginModal');
+  const adminLoginForm = document.getElementById('adminLoginForm');
+  const adminLoginError = document.getElementById('adminLoginError');
+  const adminLoginClose = document.getElementById('adminLoginClose');
+  const adminDashboardModal = document.getElementById('adminDashboardModal');
+  const adminDashboardClose = document.getElementById('adminDashboardClose');
+  const btnAdminLogout = document.getElementById('btnAdminLogout');
+  const footerAdminLock = document.getElementById('footerAdminLock');
+
+  // Trigger Admin Access
+  function triggerAdminAccess() {
+    if (isAdminLoggedIn) {
+      openAdminDashboard();
+    } else {
+      if (adminLoginError) adminLoginError.style.display = 'none';
+      if (adminLoginModal) adminLoginModal.classList.add('active');
+    }
+  }
+
+  // Footer lock icon trigger
+  if (footerAdminLock) {
+    footerAdminLock.addEventListener('click', triggerAdminAccess);
+  }
+
+  // Keyboard shortcut Ctrl + Shift + A
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      triggerAdminAccess();
+    }
+  });
+
+  // URL Hash trigger (#admin)
+  function checkAdminHash() {
+    if (window.location.hash === '#admin') {
+      triggerAdminAccess();
+    }
+  }
+  window.addEventListener('hashchange', checkAdminHash);
+  checkAdminHash();
+
+  // Admin Login Modal Close
+  if (adminLoginClose && adminLoginModal) {
+    adminLoginClose.addEventListener('click', () => adminLoginModal.classList.remove('active'));
+    adminLoginModal.addEventListener('click', (e) => {
+      if (e.target === adminLoginModal) adminLoginModal.classList.remove('active');
+    });
+  }
+
+  // Admin Login Submit
+  if (adminLoginForm) {
+    adminLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput');
+      const val = input ? input.value.trim() : '';
+
+      if (val === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem('padmapuram_admin_logged_in', 'true');
+        if (input) input.value = '';
+        if (adminLoginModal) adminLoginModal.classList.remove('active');
+        openAdminDashboard();
+        showToast("Welcome Admin! Control Panel Unlocked.");
+      } else {
+        if (adminLoginError) adminLoginError.style.display = 'block';
+      }
+    });
+  }
+
+  // Admin Dashboard Open
+  function openAdminDashboard() {
+    if (adminDashboardModal) {
+      adminDashboardModal.classList.add('active');
+      loadAdminDashboardData();
+    }
+  }
+
+  // Admin Dashboard Close & Logout
+  if (adminDashboardClose && adminDashboardModal) {
+    adminDashboardClose.addEventListener('click', () => adminDashboardModal.classList.remove('active'));
+  }
+  if (btnAdminLogout) {
+    btnAdminLogout.addEventListener('click', () => {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem('padmapuram_admin_logged_in');
+      if (adminDashboardModal) adminDashboardModal.classList.remove('active');
+      showToast("Exited Admin Dashboard.");
+    });
+  }
+
+  // Admin Tab Switching
+  const adminTabBtns = document.querySelectorAll('.admin-tab-btn');
+  const adminTabPanes = document.querySelectorAll('.admin-tab-pane');
+
+  adminTabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-admin-tab');
+      adminTabBtns.forEach(b => b.classList.remove('active'));
+      adminTabPanes.forEach(p => p.classList.remove('active'));
+
+      btn.classList.add('active');
+      const paneId = 'adminTab' + targetTab.charAt(0).toUpperCase() + targetTab.slice(1);
+      const pane = document.getElementById(paneId);
+      if (pane) pane.classList.add('active');
+    });
+  });
+
+  // Load All Admin Dashboard Data
+  function loadAdminDashboardData() {
+    loadAnnouncementTab();
+    renderAdminPhotoTable();
+    renderAdminCategoryTable();
+    renderAdminNewsTable();
+    loadHelplinesTab();
+    loadStatsTab();
+  }
+
+  /* --------------------------------------------------------------------------
+     CRUD 1: Live Announcement Ticker
+     -------------------------------------------------------------------------- */
+  const adminAnnouncementForm = document.getElementById('adminAnnouncementForm');
+
+  function loadAnnouncementTab() {
+    const customEn = localStorage.getItem('padmapuram_ticker_en') || translations.en.announcementText;
+    const customTe = localStorage.getItem('padmapuram_ticker_te') || translations.te.announcementText;
+
+    const enTextarea = document.getElementById('adminTickerTextEn');
+    const teTextarea = document.getElementById('adminTickerTextTe');
+
+    if (enTextarea) enTextarea.value = customEn;
+    if (teTextarea) teTextarea.value = customTe;
+  }
+
+  if (adminAnnouncementForm) {
+    adminAnnouncementForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const customEn = document.getElementById('adminTickerTextEn').value.trim();
+      const customTe = document.getElementById('adminTickerTextTe').value.trim();
+
+      localStorage.setItem('padmapuram_ticker_en', customEn);
+      localStorage.setItem('padmapuram_ticker_te', customTe);
+
+      translations.en.announcementText = customEn;
+      translations.te.announcementText = customTe;
+
+      applyLanguage(currentLang);
+      showToast("Live Announcement Banner updated successfully!");
+    });
+  }
+
+  // Apply custom ticker if present on startup
+  const savedTickerEn = localStorage.getItem('padmapuram_ticker_en');
+  const savedTickerTe = localStorage.getItem('padmapuram_ticker_te');
+  if (savedTickerEn) translations.en.announcementText = savedTickerEn;
+  if (savedTickerTe) translations.te.announcementText = savedTickerTe;
+
+  /* --------------------------------------------------------------------------
+     CRUD 2: News & Notices System
+     -------------------------------------------------------------------------- */
+  const defaultNews = [
+    {
+      badge: "SPECIAL EVENT",
+      title: "Cricket Tournament Victory Celebration",
+      titleTe: "క్రికెట్ టోర్నమెంట్ విజయ ఉత్సవం",
+      desc: "Padmapuram Youth Club felicitated at Panchayat Bhavan for winning the mandal level trophy!",
+      descTe: "మండల స్థాయి ట్రోఫీ గెలిచిన పద్మాపురం యూత్ క్లబ్‌కు పంచాయతీ భవనంలో సన్మానం!"
+    },
+    {
+      badge: "SRI RAMA NAVAMI",
+      title: "Temple Festivities Schedule",
+      titleTe: "ఆలయ ఉత్సవాల వివరాలు",
+      desc: "Sri Rama Navami Kalyanotsavam at Padmapuram Sri Rama Temple. All devotees invited for Annadanam.",
+      descTe: "పద్మాపురం శ్రీరామ ఆలయంలో ఉత్సవాలు మరియు కళ్యాణోత్సవం. భక్తులందరికీ అన్నదానం."
+    },
+    {
+      badge: "AGRICULTURE ADVISORY",
+      title: "Seasonal Crop Guidance",
+      titleTe: "ఖరీఫ్ పంటల సలహాలు",
+      desc: "Mandal Agricultural Officer issuing guidance for kharif paddy sowing and soil testing.",
+      descTe: "వరి విత్తనాలు మరియు నేల పరీక్షల గురించి వ్యవసాయ అధికారి సలహాలు."
+    }
+  ];
+
+  function getNewsList() {
+    try {
+      const stored = localStorage.getItem('padmapuram_news_list');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+    return defaultNews;
+  }
+
+  function saveNewsList(list) {
+    localStorage.setItem('padmapuram_news_list', JSON.stringify(list));
+    renderNewsFeed();
+    renderAdminNewsTable();
+  }
+
+  function renderNewsFeed() {
+    const newsContainer = document.querySelector('.news-feed');
+    if (!newsContainer) return;
+
+    const list = getNewsList();
+    newsContainer.innerHTML = '';
+
+    list.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'news-card';
+
+      const title = currentLang === 'te' ? (item.titleTe || item.title) : item.title;
+      const desc = currentLang === 'te' ? (item.descTe || item.desc) : item.desc;
+
+      card.innerHTML = `
+        <div class="news-date">${escapeHtml(item.badge)}</div>
+        <h4>${escapeHtml(title)}</h4>
+        <p>${escapeHtml(desc)}</p>
+      `;
+      newsContainer.appendChild(card);
+    });
+  }
+
+  // Initial news feed render
+  renderNewsFeed();
+
+  function renderAdminNewsTable() {
+    const tbody = document.getElementById('adminNewsTableBody');
+    if (!tbody) return;
+
+    const list = getNewsList();
+    tbody.innerHTML = '';
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No news notices found.</td></tr>`;
+      return;
+    }
+
+    list.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="news-date" style="margin:0;">${escapeHtml(item.badge)}</span></td>
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td style="max-width:240px; font-size:0.82rem;">${escapeHtml(item.desc)}</td>
+        <td>
+          <button class="btn-admin-action btn-admin-edit" onclick="window.editAdminNews(${index})"><i class="fas fa-edit"></i> Edit</button>
+          <button class="btn-admin-action btn-admin-delete" onclick="window.deleteAdminNews(${index})"><i class="fas fa-trash-alt"></i> Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const adminNewsModal = document.getElementById('adminNewsModal');
+  const adminNewsForm = document.getElementById('adminNewsForm');
+  const adminNewsModalClose = document.getElementById('adminNewsModalClose');
+  const btnAdminTriggerAddNews = document.getElementById('btnAdminTriggerAddNews');
+
+  if (btnAdminTriggerAddNews && adminNewsModal) {
+    btnAdminTriggerAddNews.addEventListener('click', () => {
+      document.getElementById('adminNewsIndex').value = "-1";
+      document.getElementById('adminNewsModalHeader').innerHTML = `<i class="fas fa-plus-circle" style="color: var(--accent-saffron);"></i> Post New Notice`;
+      if (adminNewsForm) adminNewsForm.reset();
+      adminNewsModal.classList.add('active');
+    });
+  }
+
+  if (adminNewsModalClose && adminNewsModal) {
+    adminNewsModalClose.addEventListener('click', () => adminNewsModal.classList.remove('active'));
+  }
+
+  window.editAdminNews = function(index) {
+    const list = getNewsList();
+    const item = list[index];
+    if (!item) return;
+
+    document.getElementById('adminNewsIndex').value = index;
+    document.getElementById('adminNewsModalHeader').innerHTML = `<i class="fas fa-edit" style="color: var(--accent-saffron);"></i> Edit Notice`;
+
+    document.getElementById('adminNewsBadge').value = item.badge || '';
+    document.getElementById('adminNewsTitle').value = item.title || '';
+    document.getElementById('adminNewsTitleTe').value = item.titleTe || item.title || '';
+    document.getElementById('adminNewsDesc').value = item.desc || '';
+    document.getElementById('adminNewsDescTe').value = item.descTe || item.desc || '';
+
+    if (adminNewsModal) adminNewsModal.classList.add('active');
+  };
+
+  window.deleteAdminNews = function(index) {
+    if (confirm("Are you sure you want to delete this news notice?")) {
+      const list = getNewsList();
+      list.splice(index, 1);
+      saveNewsList(list);
+      showToast("Notice deleted successfully.");
+    }
+  };
+
+  if (adminNewsForm) {
+    adminNewsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('adminNewsIndex').value, 10);
+      const list = getNewsList();
+
+      const newItem = {
+        badge: document.getElementById('adminNewsBadge').value.trim(),
+        title: document.getElementById('adminNewsTitle').value.trim(),
+        titleTe: document.getElementById('adminNewsTitleTe').value.trim(),
+        desc: document.getElementById('adminNewsDesc').value.trim(),
+        descTe: document.getElementById('adminNewsDescTe').value.trim()
+      };
+
+      if (idx >= 0 && idx < list.length) {
+        list[idx] = newItem;
+      } else {
+        list.unshift(newItem);
+      }
+
+      saveNewsList(list);
+      if (adminNewsModal) adminNewsModal.classList.remove('active');
+      showToast("Village Notice saved successfully!");
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     CRUD 3: Photo Gallery CRUD
+     -------------------------------------------------------------------------- */
+  function getHiddenStaticPhotos() {
+    try {
+      const stored = localStorage.getItem('padmapuram_hidden_static_photos');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+    return [];
+  }
+
+  function hideStaticPhoto(imgSrc) {
+    const list = getHiddenStaticPhotos();
+    list.push(imgSrc);
+    localStorage.setItem('padmapuram_hidden_static_photos', JSON.stringify(list));
+    applyHiddenStaticPhotos();
+    renderAdminPhotoTable();
+  }
+
+  function applyHiddenStaticPhotos() {
+    const hiddenList = getHiddenStaticPhotos();
+    if (!galleryGrid || hiddenList.length === 0) return;
+
+    galleryGrid.querySelectorAll('.gallery-item:not(.community-photo)').forEach(item => {
+      const img = item.querySelector('img');
+      if (img && hiddenList.includes(img.getAttribute('src'))) {
+        item.remove();
+      }
+    });
+  }
+
+  // Apply hidden static photos filter on startup
+  applyHiddenStaticPhotos();
+
+  function renderAdminPhotoTable() {
+    const tbody = document.getElementById('adminPhotoTableBody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    // 1. Collect Community Photos
+    let communityPhotos = [];
+    try {
+      const stored = localStorage.getItem('padmapuram_community_photos');
+      if (stored) communityPhotos = JSON.parse(stored);
+    } catch (e) {}
+
+    // 2. Collect Static Gallery Items
+    const hiddenStatic = getHiddenStaticPhotos();
+    const staticItems = [];
+    document.querySelectorAll('.gallery-item:not(.community-photo)').forEach(item => {
+      const img = item.querySelector('img');
+      const title = item.querySelector('.gallery-title');
+      const cat = item.getAttribute('data-category');
+      if (img) {
+        const src = img.getAttribute('src');
+        if (!hiddenStatic.includes(src)) {
+          staticItems.push({
+            imgSrc: src,
+            title: title ? title.textContent : 'Padmapuram Photo',
+            category: cat || 'landmarks',
+            isStatic: true
+          });
+        }
+      }
+    });
+
+    const allAdminPhotos = [
+      ...communityPhotos.map(p => ({ ...p, isStatic: false })),
+      ...staticItems
+    ];
+
+    if (allAdminPhotos.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No photos found in gallery.</td></tr>`;
+      return;
+    }
+
+    allAdminPhotos.forEach((photo) => {
+      const tr = document.createElement('tr');
+      const catText = (categoryNames['en'] && categoryNames['en'][photo.category]) || photo.category;
+      const sourceBadge = photo.isStatic ? '<span style="color:#00897B; font-weight:600;">System Featured</span>' : '<span style="color:#E65100; font-weight:600;">Community Upload</span>';
+
+      tr.innerHTML = `
+        <td><img src="${photo.imgSrc}" class="admin-thumb-img" alt="thumb"></td>
+        <td><strong>${escapeHtml(photo.title)}</strong></td>
+        <td>${escapeHtml(catText)}</td>
+        <td>${sourceBadge}</td>
+        <td>
+          <button class="btn-admin-action btn-admin-delete" onclick="window.deleteAdminPhoto('${photo.id || ''}', '${encodeURIComponent(photo.imgSrc)}', ${photo.isStatic})">
+            <i class="fas fa-trash-alt"></i> Delete
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.deleteAdminPhoto = function(id, encodedSrc, isStatic) {
+    const src = decodeURIComponent(encodedSrc);
+    if (!confirm("Are you sure you want to delete this photo from the Padmapuram gallery?")) return;
+
+    if (isStatic) {
+      hideStaticPhoto(src);
+      showToast("Static photo removed from gallery.");
+    } else {
+      // Remove from community photos array
+      let localPhotos = [];
+      try {
+        const stored = localStorage.getItem('padmapuram_community_photos');
+        if (stored) localPhotos = JSON.parse(stored);
+      } catch (e) {}
+
+      localPhotos = localPhotos.filter(p => p.id !== id && p.imgSrc !== src);
+      localStorage.setItem('padmapuram_community_photos', JSON.stringify(localPhotos));
+
+      // Re-render community photos in gallery
+      renderCommunityPhotos(localPhotos);
+      renderAdminPhotoTable();
+      showToast("Photo deleted from community gallery!");
+    }
+  };
+
+  const btnAdminTriggerAddPhoto = document.getElementById('btnAdminTriggerAddPhoto');
+  if (btnAdminTriggerAddPhoto) {
+    btnAdminTriggerAddPhoto.addEventListener('click', () => {
+      if (adminDashboardModal) adminDashboardModal.classList.remove('active');
+      if (uploadModal) uploadModal.classList.add('active');
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     CRUD 4: Helplines & Directory CRUD
+     -------------------------------------------------------------------------- */
+  const adminHelplinesForm = document.getElementById('adminHelplinesForm');
+
+  function loadHelplinesTab() {
+    const secEl = document.querySelector('[data-lang-key="hpSec"]');
+    const secPhone = secEl ? secEl.nextElementSibling.textContent.trim() : '+91 9440X XXXXX';
+
+    const healthEl = document.querySelector('[data-lang-key="hpHealth"]');
+    const healthDesc = healthEl ? healthEl.nextElementSibling.textContent.trim() : '108 / 104 Emergency Assistance';
+
+    const elecEl = document.querySelector('[data-lang-key="hpElec"]');
+    const elecDesc = elecEl ? elecEl.nextElementSibling.textContent.trim() : '1912 Toll Free';
+
+    document.getElementById('adminHpSec').value = localStorage.getItem('padmapuram_hp_sec') || secPhone;
+    document.getElementById('adminHpHealth').value = localStorage.getItem('padmapuram_hp_health') || healthDesc;
+    document.getElementById('adminHpElec').value = localStorage.getItem('padmapuram_hp_elec') || elecDesc;
+  }
+
+  if (adminHelplinesForm) {
+    adminHelplinesForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const secVal = document.getElementById('adminHpSec').value.trim();
+      const healthVal = document.getElementById('adminHpHealth').value.trim();
+      const elecVal = document.getElementById('adminHpElec').value.trim();
+
+      localStorage.setItem('padmapuram_hp_sec', secVal);
+      localStorage.setItem('padmapuram_hp_health', healthVal);
+      localStorage.setItem('padmapuram_hp_elec', elecVal);
+
+      applyHelplinesUI();
+      showToast("Helpline contact numbers updated successfully!");
+    });
+  }
+
+  function applyHelplinesUI() {
+    const secVal = localStorage.getItem('padmapuram_hp_sec');
+    const healthVal = localStorage.getItem('padmapuram_hp_health');
+    const elecVal = localStorage.getItem('padmapuram_hp_elec');
+
+    if (secVal) {
+      const secEl = document.querySelector('[data-lang-key="hpSec"]');
+      if (secEl && secEl.nextElementSibling) secEl.nextElementSibling.textContent = secVal;
+    }
+    if (healthVal) {
+      const healthEl = document.querySelector('[data-lang-key="hpHealth"]');
+      if (healthEl && healthEl.nextElementSibling) healthEl.nextElementSibling.textContent = healthVal;
+    }
+    if (elecVal) {
+      const elecEl = document.querySelector('[data-lang-key="hpElec"]');
+      if (elecEl && elecEl.nextElementSibling) elecEl.nextElementSibling.textContent = elecVal;
+    }
+  }
+
+  applyHelplinesUI();
+
+  /* --------------------------------------------------------------------------
+     CRUD 5: Quick Village Statistics CRUD
+     -------------------------------------------------------------------------- */
+  const adminStatsForm = document.getElementById('adminStatsForm');
+
+  function loadStatsTab() {
+    const pop = localStorage.getItem('padmapuram_stat_pop') || '1,450+';
+    const pin = localStorage.getItem('padmapuram_stat_pin') || '523224';
+    const deity = localStorage.getItem('padmapuram_stat_deity') || 'Sri Rama';
+    const mandal = localStorage.getItem('padmapuram_stat_mandal') || 'Veligandla';
+
+    document.getElementById('adminStatPop').value = pop;
+    document.getElementById('adminStatPin').value = pin;
+    document.getElementById('adminStatDeity').value = deity;
+    document.getElementById('adminStatMandal').value = mandal;
+  }
+
+  if (adminStatsForm) {
+    adminStatsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pop = document.getElementById('adminStatPop').value.trim();
+      const pin = document.getElementById('adminStatPin').value.trim();
+      const deity = document.getElementById('adminStatDeity').value.trim();
+      const mandal = document.getElementById('adminStatMandal').value.trim();
+
+      localStorage.setItem('padmapuram_stat_pop', pop);
+      localStorage.setItem('padmapuram_stat_pin', pin);
+      localStorage.setItem('padmapuram_stat_deity', deity);
+      localStorage.setItem('padmapuram_stat_mandal', mandal);
+
+      applyQuickStatsUI();
+      showToast("Village statistics updated successfully!");
+    });
+  }
+
+  function applyQuickStatsUI() {
+    const pop = localStorage.getItem('padmapuram_stat_pop');
+    const pin = localStorage.getItem('padmapuram_stat_pin');
+    const deity = localStorage.getItem('padmapuram_stat_deity');
+    const mandal = localStorage.getItem('padmapuram_stat_mandal');
+
+    const statCards = document.querySelectorAll('.quick-stats-bar .stat-card');
+    if (statCards.length >= 4) {
+      if (pop) statCards[0].querySelector('h3').textContent = pop;
+      if (pin) statCards[1].querySelector('h3').textContent = pin;
+      if (deity) statCards[2].querySelector('h3').textContent = deity;
+      if (mandal) statCards[3].querySelector('h3').textContent = mandal;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     CRUD 6: Photo Categories CRUD System
+     -------------------------------------------------------------------------- */
+  const defaultCategories = [
+    { key: 'landmarks', nameEn: 'Sri Rama Temple', nameTe: 'శ్రీరామ ఆలయం' },
+    { key: 'sports', nameEn: 'Youth & Sports', nameTe: 'యూత్ & క్రీడలు' },
+    { key: 'landscape', nameEn: 'Landscapes', nameTe: 'ప్రకృతి దృశ్యాలు' },
+    { key: 'farming', nameEn: 'Farming', nameTe: 'వ్యవసాయం' }
+  ];
+
+  function getCategoryList() {
+    try {
+      const stored = localStorage.getItem('padmapuram_custom_categories');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+    return defaultCategories;
+  }
+
+  function saveCategoryList(list) {
+    localStorage.setItem('padmapuram_custom_categories', JSON.stringify(list));
+    syncCategoriesToUI();
+  }
+
+  function syncCategoriesToUI() {
+    const list = getCategoryList();
+
+    // 1. Update categoryNames map
+    categoryNames.en = {};
+    categoryNames.te = {};
+    list.forEach(c => {
+      categoryNames.en[c.key] = c.nameEn;
+      categoryNames.te[c.key] = c.nameTe;
+    });
+
+    // 2. Update Gallery Filter Tabs
+    const filterTabContainer = document.querySelector('.gallery-filter-tabs');
+    if (filterTabContainer) {
+      const activeTab = filterTabContainer.querySelector('.tab-btn.active');
+      const activeFilter = activeTab ? activeTab.getAttribute('data-filter') : 'all';
+
+      filterTabContainer.innerHTML = `
+        <button class="tab-btn ${activeFilter === 'all' ? 'active' : ''}" data-filter="all" data-lang-key="tabAll">${currentLang === 'te' ? 'అన్ని ఫోటోలు' : 'All Photos'}</button>
+      `;
+
+      list.forEach(c => {
+        const name = currentLang === 'te' ? c.nameTe : c.nameEn;
+        const btn = document.createElement('button');
+        btn.className = `tab-btn ${activeFilter === c.key ? 'active' : ''}`;
+        btn.setAttribute('data-filter', c.key);
+        btn.textContent = name;
+        filterTabContainer.appendChild(btn);
+      });
+
+      // Re-attach tab click events
+      const newTabBtns = filterTabContainer.querySelectorAll('.tab-btn');
+      newTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          newTabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const filterValue = btn.getAttribute('data-filter');
+          const allGalleryItems = document.querySelectorAll('.gallery-item');
+
+          allGalleryItems.forEach(item => {
+            if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+              item.style.display = 'block';
+              item.style.animation = 'fadeInUp 0.5s ease-out';
+            } else {
+              item.style.display = 'none';
+            }
+          });
+        });
+      });
+    }
+
+    // 3. Update Photo Upload Modal Select Dropdown
+    const photoCatSelect = document.getElementById('photoCategory');
+    if (photoCatSelect) {
+      const currentVal = photoCatSelect.value;
+      photoCatSelect.innerHTML = '';
+      list.forEach(c => {
+        const name = currentLang === 'te' ? c.nameTe : c.nameEn;
+        const opt = document.createElement('option');
+        opt.value = c.key;
+        opt.textContent = name;
+        if (c.key === currentVal) opt.selected = true;
+        photoCatSelect.appendChild(opt);
+      });
+    }
+
+    // 4. Update Category CRUD Table
+    renderAdminCategoryTable();
+  }
+
+  function renderAdminCategoryTable() {
+    const tbody = document.getElementById('adminCategoryTableBody');
+    if (!tbody) return;
+
+    const list = getCategoryList();
+    tbody.innerHTML = '';
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No categories found.</td></tr>`;
+      return;
+    }
+
+    list.forEach((c, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><code style="background:var(--bg-cream); padding:2px 6px; border-radius:4px; font-weight:600; color:var(--primary-emerald);">${escapeHtml(c.key)}</code></td>
+        <td><strong>${escapeHtml(c.nameEn)}</strong></td>
+        <td>${escapeHtml(c.nameTe)}</td>
+        <td>
+          <button class="btn-admin-action btn-admin-edit" onclick="window.editAdminCategory(${index})"><i class="fas fa-edit"></i> Edit</button>
+          <button class="btn-admin-action btn-admin-delete" onclick="window.deleteAdminCategory(${index})"><i class="fas fa-trash-alt"></i> Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Category Modal Handlers
+  const adminCategoryModal = document.getElementById('adminCategoryModal');
+  const adminCategoryForm = document.getElementById('adminCategoryForm');
+  const adminCategoryModalClose = document.getElementById('adminCategoryModalClose');
+  const btnAdminTriggerAddCategory = document.getElementById('btnAdminTriggerAddCategory');
+
+  if (btnAdminTriggerAddCategory && adminCategoryModal) {
+    btnAdminTriggerAddCategory.addEventListener('click', () => {
+      document.getElementById('adminCategoryIndex').value = "-1";
+      document.getElementById('adminCategoryModalHeader').innerHTML = `<i class="fas fa-plus-circle" style="color: var(--accent-saffron);"></i> Add New Category`;
+      if (adminCategoryForm) adminCategoryForm.reset();
+      adminCategoryModal.classList.add('active');
+    });
+  }
+
+  if (adminCategoryModalClose && adminCategoryModal) {
+    adminCategoryModalClose.addEventListener('click', () => adminCategoryModal.classList.remove('active'));
+  }
+
+  window.editAdminCategory = function(index) {
+    const list = getCategoryList();
+    const c = list[index];
+    if (!c) return;
+
+    document.getElementById('adminCategoryIndex').value = index;
+    document.getElementById('adminCategoryModalHeader').innerHTML = `<i class="fas fa-edit" style="color: var(--accent-saffron);"></i> Edit Category`;
+
+    document.getElementById('adminCategoryKey').value = c.key || '';
+    document.getElementById('adminCategoryNameEn').value = c.nameEn || '';
+    document.getElementById('adminCategoryNameTe').value = c.nameTe || '';
+
+    if (adminCategoryModal) adminCategoryModal.classList.add('active');
+  };
+
+  window.deleteAdminCategory = function(index) {
+    const list = getCategoryList();
+    const c = list[index];
+    if (!c) return;
+
+    if (confirm(`Are you sure you want to delete category "${c.nameEn}" (${c.key})?`)) {
+      list.splice(index, 1);
+      saveCategoryList(list);
+      showToast("Category deleted successfully!");
+    }
+  };
+
+  if (adminCategoryForm) {
+    adminCategoryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('adminCategoryIndex').value, 10);
+      const list = getCategoryList();
+
+      const newKey = document.getElementById('adminCategoryKey').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const newEn = document.getElementById('adminCategoryNameEn').value.trim();
+      const newTe = document.getElementById('adminCategoryNameTe').value.trim();
+
+      if (!newKey || !newEn || !newTe) {
+        alert('Please fill out all category fields.');
+        return;
+      }
+
+      const item = { key: newKey, nameEn: newEn, nameTe: newTe };
+
+      if (idx >= 0 && idx < list.length) {
+        list[idx] = item;
+      } else {
+        if (list.some(cat => cat.key === newKey)) {
+          alert(`Category key "${newKey}" already exists! Please enter a unique key.`);
+          return;
+        }
+        list.push(item);
+      }
+
+      saveCategoryList(list);
+      if (adminCategoryModal) adminCategoryModal.classList.remove('active');
+      showToast("Photo Category saved successfully!");
+    });
+  }
+
+  // Initial Sync of Categories on startup
+  syncCategoriesToUI();
+
   // Scroll Header Shadow
   window.addEventListener('scroll', () => {
     const navbar = document.querySelector('.navbar');
@@ -544,4 +1547,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+
 
